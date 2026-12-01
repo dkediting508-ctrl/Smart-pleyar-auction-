@@ -3,83 +3,52 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Smart Player Auction 77</title>
+<title>SMART PLAYER AUCTION 77</title>
 
 <style>
-* {
-    box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#10121b;
+  color:white;
 }
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #10121b;
-    color: white;
+header{
+  background:#191d2b;
+  padding:20px;
+  text-align:center;
+  border-bottom:2px solid gold;
 }
-header {
-    background: #191d2b;
-    padding: 22px 12px;
-    text-align: center;
-    border-bottom: 2px solid gold;
+header h1{color:gold;font-size:23px}
+.container{max-width:700px;margin:auto;padding:18px}
+.card{
+  background:#1d2233;
+  padding:20px;
+  border-radius:12px;
+  margin-bottom:18px;
 }
-header h1 {
-    color: gold;
-    margin: 5px;
+h2{color:gold}
+input,button{
+  width:100%;
+  padding:13px;
+  margin:7px 0;
+  border:0;
+  border-radius:7px;
 }
-header p {
-    color: #bbb;
+button{
+  background:gold;
+  color:black;
+  font-weight:bold;
+  cursor:pointer;
 }
-.container {
-    padding: 20px;
-    max-width: 850px;
-    margin: auto;
-}
-.card {
-    background: #1d2233;
-    padding: 20px;
-    border-radius: 14px;
-    margin: 15px 0;
-    text-align: center;
-}
-h2 {
-    color: gold;
-}
-button {
-    background: gold;
-    color: black;
-    padding: 13px 20px;
-    border: none;
-    border-radius: 8px;
-    font-weight: bold;
-    margin: 5px;
-    cursor: pointer;
-}
-input {
-    padding: 13px;
-    width: 100%;
-    margin: 7px 0;
-    border-radius: 7px;
-    border: none;
-}
-.player {
-    font-size: 23px;
-    font-weight: bold;
-    margin: 20px;
-}
-.price {
-    font-size: 30px;
-    color: gold;
-}
-.team {
-    display: inline-block;
-    background: #292f43;
-    padding: 12px;
-    border-radius: 8px;
-    margin: 5px;
-}
-footer {
-    text-align: center;
-    padding: 20px;
-    color: #888;
+.secondary{background:#39445e;color:white}
+.hidden{display:none}
+small{color:#bbb}
+.auction{
+  background:#29334b;
+  padding:12px;
+  margin:10px 0;
+  border-radius:8px;
 }
 </style>
 </head>
@@ -87,171 +56,211 @@ footer {
 <body>
 
 <header>
-<h1>🏏 SMART PLAYER AUCTION 77</h1>
-<p>Professional Cricket Auction Platform</p>
+<h1>SMART PLAYER AUCTION 77</h1>
+<p>Cricket Auction Management Platform</p>
 </header>
 
 <div class="container">
 
-<div class="card">
-<h2>Welcome to Player Auction 77</h2>
-<p>Create Your Own Cricket Tournament Auction</p>
-<button onclick="showAuction()">START AUCTION</button>
+<div class="card" id="authBox">
+<h2>Account Login / Signup</h2>
+
+<input id="email" type="email" placeholder="Email Address">
+<input id="password" type="password" placeholder="Password">
+
+<button onclick="signup()">Create Account</button>
+<button class="secondary" onclick="login()">Login</button>
+
+<p id="authMessage"></p>
 </div>
 
-<div class="card">
-<h2>Create New Auction</h2>
+<div class="card hidden" id="dashboard">
+<h2>Welcome!</h2>
+<p id="userEmail"></p>
+<button class="secondary" onclick="logout()">Logout</button>
 
-<input id="tournament" placeholder="Tournament Name">
+<hr>
 
-<input id="teamCount" type="number" placeholder="Number of Teams">
+<h2>Create New Tournament</h2>
 
-<input id="budget" type="number" placeholder="Team Budget">
+<input id="tournamentName" placeholder="Tournament Name">
 
-<button onclick="createAuction()">CREATE AUCTION</button>
+<input id="numberOfTeams" type="number"
+placeholder="Number of Teams">
 
-<p id="auctionMessage"></p>
-</div>
+<input id="teamBudget" type="number"
+placeholder="Team Budget">
 
-<div class="card" id="auctionBox" style="display:none">
+<button onclick="createTournament()">
+Create Tournament
+</button>
 
-<h2>🔨 LIVE PLAYER AUCTION</h2>
-
-<div class="player" id="playerName">Player 1</div>
-
-<p>Base Price</p>
-<div class="price" id="price">₹100</div>
-
-<button onclick="increaseBid()">+ ₹100</button>
-<button onclick="increaseBid(500)">+ ₹500</button>
-
-<br>
-
-<div id="teams"></div>
-
-<br>
-<button onclick="sellPlayer()">SOLD</button>
-<button onclick="unsoldPlayer()">UNSOLD</button>
-
-<p id="result"></p>
+<p id="createMessage"></p>
 
 </div>
 
-<div class="card">
-<h2>Our Features</h2>
-<p>✔ Live Player Auction</p>
-<p>✔ Team Budget Management</p>
-<p>✔ Player Sold / Unsold</p>
-<p>✔ Team Squad Management</p>
-<p>✔ Auction History</p>
+<div class="card hidden" id="auctionListBox">
+<h2>My Tournaments</h2>
+<div id="auctionList"></div>
 </div>
 
 </div>
 
-<footer>
-SMART PLAYER AUCTION 77 © 2026
-</footer>
+<script type="module">
 
-<script>
-let currentPrice = 100;
-let currentPlayer = 1;
-let teamList = [];
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
-function createAuction() {
-    let name = document.getElementById("tournament").value;
-    let count = Number(document.getElementById("teamCount").value);
-    let budget = Number(document.getElementById("budget").value);
+import {
+ getAuth,
+ createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,
+ signOut,
+ onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-    if (!name || count < 1 || budget < 1) {
-        alert("Please enter all details");
-        return;
-    }
+import {
+ getFirestore,
+ collection,
+ addDoc,
+ getDocs,
+ serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    teamList = [];
 
-    for (let i = 1; i <= count; i++) {
-        teamList.push({
-            name: "Team " + i,
-            purse: budget
-        });
-    }
+const firebaseConfig = {
+  apiKey: "AIzaSyBLlDdm-DrMDYffHEbCkR0YBguADk4w2Fg",
+  authDomain: "smart-player-auction-77.firebaseapp.com",
+  projectId: "smart-player-auction-77",
+  storageBucket: "smart-player-auction-77.firebasestorage.app",
+  messagingSenderId: "1003899733502",
+  appId: "1:1003899733502:web:9481d10596c575c7ed6caf"
+};
 
-    document.getElementById("auctionMessage").innerText =
-        name + " Auction Created Successfully!";
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 
-    document.getElementById("auctionBox").style.display = "block";
+window.signup = async function(){
+ try{
+  await createUserWithEmailAndPassword(
+   auth,
+   email.value.trim(),
+   password.value
+  );
+  authMessage.innerText="Account created successfully!";
+ }catch(e){
+  authMessage.innerText=e.message;
+ }
+};
 
-    showTeams();
+window.login = async function(){
+ try{
+  await signInWithEmailAndPassword(
+   auth,
+   email.value.trim(),
+   password.value
+  );
+  authMessage.innerText="Login successful!";
+ }catch(e){
+  authMessage.innerText=e.message;
+ }
+};
+
+window.logout = async function(){
+ await signOut(auth);
+};
+
+onAuthStateChanged(auth,async(user)=>{
+ if(user){
+  authBox.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+  auctionListBox.classList.remove("hidden");
+  userEmail.innerText=user.email;
+  await loadTournaments(user);
+ }else{
+  authBox.classList.remove("hidden");
+  dashboard.classList.add("hidden");
+  auctionListBox.classList.add("hidden");
+ }
+});
+
+window.createTournament = async function(){
+ const user=auth.currentUser;
+
+ const name=document.getElementById("tournamentName").value.trim();
+ const teams=Number(document.getElementById("numberOfTeams").value);
+ const budget=Number(document.getElementById("teamBudget").value);
+
+ if(!name || !teams || !budget){
+  createMessage.innerText="Please fill all fields.";
+  return;
+ }
+
+ try{
+  await addDoc(
+   collection(db,"users",user.uid,"auctions"),
+   {
+    tournamentName:name,
+    numberOfTeams:teams,
+    teamBudget:budget,
+    status:"upcoming",
+    createdAt:serverTimestamp()
+   }
+  );
+
+  createMessage.innerText="Tournament created successfully!";
+
+  tournamentName.value="";
+  numberOfTeams.value="";
+  teamBudget.value="";
+
+  await loadTournaments(user);
+
+ }catch(e){
+  createMessage.innerText="Error: "+e.message;
+ }
+};
+
+async function loadTournaments(user){
+ const list=document.getElementById("auctionList");
+ list.innerHTML="Loading...";
+
+ try{
+  const snapshot=await getDocs(
+   collection(db,"users",user.uid,"auctions")
+  );
+
+  list.innerHTML="";
+
+  if(snapshot.empty){
+   list.innerHTML="<p>No tournaments created yet.</p>";
+   return;
+  }
+
+  snapshot.forEach(doc=>{
+   const data=doc.data();
+
+   const item=document.createElement("div");
+   item.className="auction";
+
+   const title=document.createElement("h3");
+   title.textContent=data.tournamentName;
+
+   const details=document.createElement("p");
+   details.textContent=
+    "Teams: "+data.numberOfTeams+
+    " | Budget: ₹"+data.teamBudget;
+
+   item.append(title,details);
+   list.appendChild(item);
+  });
+
+ }catch(e){
+  list.innerText="Error loading tournaments: "+e.message;
+ }
 }
 
-function showAuction() {
-    document.getElementById("auctionBox").style.display = "block";
-}
-
-function showTeams() {
-    let html = "";
-
-    teamList.forEach((team, index) => {
-        html += `<div class="team">
-        <b>${team.name}</b><br>
-        Purse: ₹${team.purse.toLocaleString("en-IN")}<br>
-        <button onclick="selectTeam(${index})">Select</button>
-        </div>`;
-    });
-
-    document.getElementById("teams").innerHTML = html;
-}
-
-function increaseBid(amount = 100) {
-    currentPrice += amount;
-    document.getElementById("price").innerText =
-        "₹" + currentPrice.toLocaleString("en-IN");
-}
-
-function selectTeam(index) {
-    window.selectedTeam = index;
-    alert(teamList[index].name + " Selected");
-}
-
-function sellPlayer() {
-    let index = window.selectedTeam;
-
-    if (index === undefined || !teamList[index]) {
-        alert("Please select a team first");
-        return;
-    }
-
-    if (teamList[index].purse < currentPrice) {
-        alert("Not enough team budget!");
-        return;
-    }
-
-    teamList[index].purse -= currentPrice;
-
-    document.getElementById("result").innerText =
-        "🏆 SOLD TO " + teamList[index].name +
-        " FOR ₹" + currentPrice;
-
-    currentPlayer++;
-    nextPlayer();
-    showTeams();
-    window.selectedTeam = undefined;
-}
-
-function unsoldPlayer() {
-    document.getElementById("result").innerText = "UNSOLD";
-    currentPlayer++;
-    nextPlayer();
-    window.selectedTeam = undefined;
-}
-
-function nextPlayer() {
-    currentPrice = 100;
-    document.getElementById("playerName").innerText =
-        "Player " + currentPlayer;
-    document.getElementById("price").innerText = "₹100";
-}
 </script>
-
 </body>
-  </html>
+</html>
