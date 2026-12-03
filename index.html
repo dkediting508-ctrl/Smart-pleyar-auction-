@@ -4,264 +4,274 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SMART PLAYER AUCTION 77</title>
-
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#10121b;
-  color:white;
-}
-header{
-  background:#191d2b;
-  padding:20px;
-  text-align:center;
-  border-bottom:2px solid gold;
-}
-header h1{color:gold;font-size:23px}
-.container{max-width:700px;margin:auto;padding:18px}
-.card{
-  background:#1d2233;
-  padding:20px;
-  border-radius:12px;
-  margin-bottom:18px;
-}
+body{margin:0;font-family:Arial;background:#101522;color:white}
+header{background:#202a40;padding:22px;text-align:center;border-bottom:3px solid gold}
 h2{color:gold}
-input,button{
-  width:100%;
-  padding:13px;
-  margin:7px 0;
-  border:0;
-  border-radius:7px;
-}
-button{
-  background:gold;
-  color:black;
-  font-weight:bold;
-  cursor:pointer;
-}
-.secondary{background:#39445e;color:white}
+.container{max-width:850px;margin:auto;padding:15px}
+.card{background:#202a40;padding:18px;border-radius:12px;margin:15px 0}
+input,button{width:100%;padding:13px;margin:7px 0;border:0;border-radius:7px;font-size:16px}
+input{background:white;color:#111}
+button{background:gold;color:black;font-weight:bold}
+.secondary{background:#394966;color:white}
+.team{background:#303d58;padding:14px;margin:10px 0;border-radius:8px}
 .hidden{display:none}
-small{color:#bbb}
-.auction{
-  background:#29334b;
-  padding:12px;
-  margin:10px 0;
-  border-radius:8px;
-}
+.message{color:gold}
 </style>
 </head>
-
 <body>
 
 <header>
-<h1>SMART PLAYER AUCTION 77</h1>
+<h2>SMART PLAYER AUCTION 77</h2>
+<p>UNLIMITED TEAMS VERSION 2</p>
 <p>Cricket Auction Management Platform</p>
 </header>
 
 <div class="container">
 
 <div class="card" id="authBox">
-<h2>Account Login / Signup</h2>
-
+<h3>Login / Register</h3>
 <input id="email" type="email" placeholder="Email Address">
 <input id="password" type="password" placeholder="Password">
-
-<button onclick="signup()">Create Account</button>
-<button class="secondary" onclick="login()">Login</button>
-
-<p id="authMessage"></p>
+<button id="loginBtn">LOGIN</button>
+<button id="signupBtn" class="secondary">CREATE ACCOUNT</button>
+<p id="authMessage" class="message"></p>
 </div>
 
-<div class="card hidden" id="dashboard">
-<h2>Welcome!</h2>
+<div id="dashboard" class="hidden">
+
+<div class="card">
+<h3>Welcome!</h3>
 <p id="userEmail"></p>
-<button class="secondary" onclick="logout()">Logout</button>
-
-<hr>
-
-<h2>Create New Tournament</h2>
-
-<input id="tournamentName" placeholder="Tournament Name">
-
-<input id="numberOfTeams" type="number"
-placeholder="Number of Teams">
-
-<input id="teamBudget" type="number"
-placeholder="Team Budget">
-
-<button onclick="createTournament()">
-Create Tournament
-</button>
-
-<p id="createMessage"></p>
-
+<button id="logoutBtn" class="secondary">LOGOUT</button>
 </div>
 
-<div class="card hidden" id="auctionListBox">
-<h2>My Tournaments</h2>
+<div class="card">
+<h3>Create New Tournament</h3>
+<input id="tournamentName" placeholder="Tournament Name">
+<input id="teamBudget" type="number" placeholder="Default Team Budget">
+<button id="createTournamentBtn">CREATE TOURNAMENT</button>
+<p id="createMessage" class="message"></p>
+</div>
+
+<div class="card">
+<h3>My Tournaments</h3>
 <div id="auctionList"></div>
 </div>
 
+<div class="card hidden" id="teamSection">
+<h3>Manage Teams</h3>
+<p id="selectedTournament"></p>
+
+<input id="teamName" placeholder="Team Name">
+<input id="ownerName" placeholder="Owner Name">
+<input id="iconName" placeholder="Icon Player Name">
+<input id="newTeamBudget" type="number" placeholder="Team Budget">
+
+<button id="addTeamBtn">ADD TEAM</button>
+<p id="teamMessage" class="message"></p>
+
+<h3>Teams List</h3>
+<div id="teamList"></div>
+
+<button id="backBtn" class="secondary">BACK TO TOURNAMENTS</button>
+</div>
+
+</div>
 </div>
 
 <script type="module">
 
-import { initializeApp }
+import {initializeApp}
 from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
- getAuth,
- createUserWithEmailAndPassword,
- signInWithEmailAndPassword,
- signOut,
- onAuthStateChanged
+getAuth,
+createUserWithEmailAndPassword,
+signInWithEmailAndPassword,
+onAuthStateChanged,
+signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
- getFirestore,
- collection,
- addDoc,
- getDocs,
- serverTimestamp
+getFirestore,
+collection,
+addDoc,
+getDocs,
+serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-
 const firebaseConfig = {
-  apiKey: "AIzaSyBLlDdm-DrMDYffHEbCkR0YBguADk4w2Fg",
-  authDomain: "smart-player-auction-77.firebaseapp.com",
-  projectId: "smart-player-auction-77",
-  storageBucket: "smart-player-auction-77.firebasestorage.app",
-  messagingSenderId: "1003899733502",
-  appId: "1:1003899733502:web:9481d10596c575c7ed6caf"
+apiKey:"AIzaSyBLlDdm-DrMDYffHEBckR0YBguADk4w2Fg",
+authDomain:"smart-player-auction-77.firebaseapp.com",
+projectId:"smart-player-auction-77",
+storageBucket:"smart-player-auction-77.firebasestorage.app",
+messagingSenderId:"1003899733502",
+appId:"1:1003899733502:web:9481d10596c575c7ed6caf"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const $=id=>document.getElementById(id);
 
-window.signup = async function(){
- try{
-  await createUserWithEmailAndPassword(
-   auth,
-   email.value.trim(),
-   password.value
-  );
-  authMessage.innerText="Account created successfully!";
- }catch(e){
-  authMessage.innerText=e.message;
- }
+let currentUser=null;
+let selectedAuctionId=null;
+
+$("signupBtn").onclick=async()=>{
+try{
+await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+$("authMessage").textContent="Account created!";
+}catch(e){$("authMessage").textContent=e.message}
 };
 
-window.login = async function(){
- try{
-  await signInWithEmailAndPassword(
-   auth,
-   email.value.trim(),
-   password.value
-  );
-  authMessage.innerText="Login successful!";
- }catch(e){
-  authMessage.innerText=e.message;
- }
+$("loginBtn").onclick=async()=>{
+try{
+await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+}catch(e){$("authMessage").textContent=e.message}
 };
 
-window.logout = async function(){
- await signOut(auth);
-};
+$("logoutBtn").onclick=()=>signOut(auth);
 
-onAuthStateChanged(auth,async(user)=>{
- if(user){
-  authBox.classList.add("hidden");
-  dashboard.classList.remove("hidden");
-  auctionListBox.classList.remove("hidden");
-  userEmail.innerText=user.email;
-  await loadTournaments(user);
- }else{
-  authBox.classList.remove("hidden");
-  dashboard.classList.add("hidden");
-  auctionListBox.classList.add("hidden");
- }
+onAuthStateChanged(auth,async user=>{
+currentUser=user;
+if(user){
+$("authBox").classList.add("hidden");
+$("dashboard").classList.remove("hidden");
+$("userEmail").textContent=user.email;
+await loadTournaments();
+}else{
+$("authBox").classList.remove("hidden");
+$("dashboard").classList.add("hidden");
+}
 });
 
-window.createTournament = async function(){
- const user=auth.currentUser;
+function auctions(){
+return collection(db,"users",currentUser.uid,"auctions");
+}
 
- const name=document.getElementById("tournamentName").value.trim();
- const teams=Number(document.getElementById("numberOfTeams").value);
- const budget=Number(document.getElementById("teamBudget").value);
+$("createTournamentBtn").onclick=async()=>{
+let name=$("tournamentName").value.trim();
+let budget=Number($("teamBudget").value);
 
- if(!name || !teams || !budget){
-  createMessage.innerText="Please fill all fields.";
-  return;
- }
+if(!name||!Number.isFinite(budget)||budget<=0){
+$("createMessage").textContent="Enter tournament name and valid budget";
+return;
+}
 
- try{
-  await addDoc(
-   collection(db,"users",user.uid,"auctions"),
-   {
-    tournamentName:name,
-    numberOfTeams:teams,
-    teamBudget:budget,
-    status:"upcoming",
-    createdAt:serverTimestamp()
-   }
-  );
-
-  createMessage.innerText="Tournament created successfully!";
-
-  tournamentName.value="";
-  numberOfTeams.value="";
-  teamBudget.value="";
-
-  await loadTournaments(user);
-
- }catch(e){
-  createMessage.innerText="Error: "+e.message;
- }
+try{
+await addDoc(auctions(),{
+tournamentName:name,
+teamBudget:budget,
+status:"upcoming",
+createdAt:serverTimestamp()
+});
+$("tournamentName").value="";
+$("teamBudget").value="";
+$("createMessage").textContent="Tournament Created Successfully!";
+await loadTournaments();
+}catch(e){$("createMessage").textContent=e.message}
 };
 
-async function loadTournaments(user){
- const list=document.getElementById("auctionList");
- list.innerHTML="Loading...";
-
- try{
-  const snapshot=await getDocs(
-   collection(db,"users",user.uid,"auctions")
-  );
-
-  list.innerHTML="";
-
-  if(snapshot.empty){
-   list.innerHTML="<p>No tournaments created yet.</p>";
-   return;
-  }
-
-  snapshot.forEach(doc=>{
-   const data=doc.data();
-
-   const item=document.createElement("div");
-   item.className="auction";
-
-   const title=document.createElement("h3");
-   title.textContent=data.tournamentName;
-
-   const details=document.createElement("p");
-   details.textContent=
-    "Teams: "+data.numberOfTeams+
-    " | Budget: ₹"+data.teamBudget;
-
-   item.append(title,details);
-   list.appendChild(item);
-  });
-
- }catch(e){
-  list.innerText="Error loading tournaments: "+e.message;
- }
+async function loadTournaments(){
+$("auctionList").innerHTML="Loading...";
+try{
+let snap=await getDocs(auctions());
+$("auctionList").innerHTML="";
+if(snap.empty){
+$("auctionList").textContent="No tournaments yet";
+return;
 }
+snap.forEach(d=>{
+let data=d.data();
+let box=document.createElement("div");
+box.className="team";
+let title=document.createElement("h3");
+title.textContent=data.tournamentName;
+let budget=document.createElement("p");
+budget.textContent="Default Budget: ₹"+Number(data.teamBudget).toLocaleString("en-IN");
+let btn=document.createElement("button");
+btn.textContent="MANAGE TEAMS";
+btn.onclick=()=>openTournament(d.id,data.tournamentName);
+box.append(title,budget,btn);
+$("auctionList").appendChild(box);
+});
+}catch(e){$("auctionList").textContent=e.message}
+}
+
+function teams(){
+return collection(db,"users",currentUser.uid,"auctions",selectedAuctionId,"teams");
+}
+
+async function openTournament(id,name){
+selectedAuctionId=id;
+$("selectedTournament").textContent="Tournament: "+name;
+$("teamSection").classList.remove("hidden");
+await loadTeams();
+$("teamSection").scrollIntoView({behavior:"smooth"});
+}
+
+$("addTeamBtn").onclick=async()=>{
+let name=$("teamName").value.trim();
+let owner=$("ownerName").value.trim();
+let icon=$("iconName").value.trim();
+let budget=Number($("newTeamBudget").value);
+
+if(!name||!owner||!icon||!Number.isFinite(budget)||budget<=0){
+$("teamMessage").textContent="Please fill all details correctly";
+return;
+}
+
+try{
+await addDoc(teams(),{
+teamName:name,
+ownerName:owner,
+iconPlayer:icon,
+teamBudget:budget,
+remainingBudget:budget,
+createdAt:serverTimestamp()
+});
+$("teamName").value="";
+$("ownerName").value="";
+$("iconName").value="";
+$("newTeamBudget").value="";
+$("teamMessage").textContent="Team Added Successfully!";
+await loadTeams();
+}catch(e){$("teamMessage").textContent=e.message}
+};
+
+async function loadTeams(){
+$("teamList").innerHTML="Loading...";
+try{
+let snap=await getDocs(teams());
+$("teamList").innerHTML="";
+if(snap.empty){
+$("teamList").textContent="No teams added yet";
+return;
+}
+snap.forEach(d=>{
+let t=d.data();
+let box=document.createElement("div");
+box.className="team";
+let title=document.createElement("h3");
+title.textContent=t.teamName;
+let details=document.createElement("p");
+details.textContent=
+"Owner: "+t.ownerName+
+" | Icon: "+t.iconPlayer+
+" | Budget: ₹"+Number(t.teamBudget).toLocaleString("en-IN")+
+" | Remaining: ₹"+Number(t.remainingBudget).toLocaleString("en-IN");
+box.append(title,details);
+$("teamList").appendChild(box);
+});
+}catch(e){$("teamList").textContent=e.message}
+}
+
+$("backBtn").onclick=()=>{
+$("teamSection").classList.add("hidden");
+};
 
 </script>
 </body>
-  </html>
-  
+</html>
